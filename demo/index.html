@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CRMBoost-AI, Demo</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif'],
+          mono: ['JetBrains Mono', 'monospace']
+        },
+        colors: {
+          navy: { 800: '#2c3e8c', 900: '#1a2657', 950: '#0f1a3e' },
+          teal: { 400: '#2dd4bf', 500: '#14b8a6' }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #0f1a3e; color: #e2e8f0; }
+
+  .glass { background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; }
+
+  .tab-btn {
+    padding: 8px 18px; border-radius: 8px; font-size: 0.82rem; font-weight: 500;
+    cursor: pointer; transition: all 0.15s; color: #64748b; border: none; background: transparent;
+  }
+  .tab-btn.active { background: rgba(92,124,250,0.22); color: #fff; }
+  .tab-btn:hover:not(.active) { color: #cbd5e1; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Typing animation */
+  .typing-line { overflow: hidden; white-space: nowrap; border-right: 2px solid #2dd4bf; animation: type 2.5s steps(60,end) forwards, blink 0.7s step-end infinite; }
+  @keyframes type { from { width: 0; } to { width: 100%; } }
+  @keyframes blink { 50% { border-color: transparent; } }
+
+  /* Score ring */
+  .score-circle { position: relative; display: inline-flex; align-items: center; justify-content: center; }
+
+  /* Badge */
+  .badge { display: inline-flex; align-items: center; gap: 4px; padding: 2px 9px; border-radius: 12px; font-size: 0.7rem; font-weight: 600; }
+  .badge-green { background: rgba(16,185,129,0.15); color: #34d399; }
+  .badge-amber { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .badge-red { background: rgba(239,68,68,0.15); color: #f87171; }
+  .badge-blue { background: rgba(92,124,250,0.15); color: #818cf8; }
+  .badge-gray { background: rgba(148,163,184,0.12); color: #94a3b8; }
+
+  /* Pipeline bar */
+  .pipe-bar { height: 8px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; margin-top: 6px; }
+  .pipe-fill { height: 100%; border-radius: 4px; }
+
+  /* Agent pulse */
+  .agent-dot { width: 8px; height: 8px; border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+  /* Code block */
+  pre { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; line-height: 1.6; }
+
+  /* Scroll */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(92,124,250,0.3); border-radius: 3px; }
+
+  /* Architecture box */
+  .arch-node {
+    padding: 6px 12px; border-radius: 6px; font-size: 0.72rem; font-weight: 600;
+    text-align: center; white-space: nowrap;
+  }
+  .arch-arrow { color: #64748b; font-size: 1.2rem; }
+
+  /* Slide-in animation */
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+  .fade-up { animation: fadeUp 0.4s ease forwards; }
+</style>
+</head>
+
+<body class="min-h-screen flex flex-col">
+
+<!-- ===== HEADER ===== -->
+<header style="background:rgba(15,26,62,0.95); border-bottom:1px solid rgba(255,255,255,0.08);" class="sticky top-0 z-50">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+           style="background:#4c6ef5;">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" stroke="white" stroke-width="1.6" stroke-linecap="round">
+          <line x1="12" y1="12" x2="20" y2="12"/>
+          <line x1="12" y1="12" x2="16" y2="4.93"/>
+          <line x1="12" y1="12" x2="8" y2="4.93"/>
+          <line x1="12" y1="12" x2="4" y2="12"/>
+          <line x1="12" y1="12" x2="8" y2="19.07"/>
+          <line x1="12" y1="12" x2="16" y2="19.07"/>
+          <circle cx="12" cy="12" r="2.6" fill="white" stroke="none"/>
+          <circle cx="20" cy="12" r="1.6" fill="white" stroke="none"/>
+          <circle cx="16" cy="4.93" r="1.6" fill="white" stroke="none"/>
+          <circle cx="8" cy="4.93" r="1.6" fill="white" stroke="none"/>
+          <circle cx="4" cy="12" r="1.6" fill="white" stroke="none"/>
+          <circle cx="8" cy="19.07" r="1.6" fill="white" stroke="none"/>
+          <circle cx="16" cy="19.07" r="1.6" fill="white" stroke="none"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-sm font-bold text-white leading-none">CRMBoost-AI</p>
+        <p class="text-xs text-slate-400">Multi-Agent AI CRM Platform</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-400 agent-dot"></span>
+      <span class="text-xs text-emerald-400 font-medium">6 agents running</span>
+    </div>
+  </div>
+</header>
+
+<main class="flex-1 max-w-5xl mx-auto w-full px-4 sm:px-6 py-8 space-y-8">
+
+  <!-- ===== HERO ===== -->
+  <section class="text-center py-6">
+    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-medium text-teal-400 mb-4"
+         style="background:rgba(20,184,166,0.1); border:1px solid rgba(20,184,166,0.2);">
+      FastAPI + PostgreSQL + Redis + 6 AI Agents
+    </div>
+    <h1 class="text-3xl sm:text-4xl font-extrabold text-white mb-3">
+      AI Agents That Run Your CRM
+    </h1>
+    <p class="text-slate-400 max-w-2xl mx-auto text-sm leading-relaxed">
+      CRMBoost-AI is a production-ready CRM backend where every workflow is handled by a
+      specialized AI agent, from scoring inbound leads to detecting churn risk before it costs you revenue.
+      European B2B sales teams replace manual CRM updates with autonomous AI actions.
+    </p>
+  </section>
+
+  <!-- ===== ARCHITECTURE ===== -->
+  <section class="glass p-6">
+    <h2 class="text-sm font-semibold text-slate-300 mb-4">System Architecture</h2>
+    <img src="architecture.svg" alt="CRMBoost-AI Architecture" style="width:100%;max-width:800px;display:block;margin:0 auto;border-radius:8px;" />
+  </section>
+
+  <!-- ===== DEMO TABS ===== -->
+  <section>
+    <div class="flex items-center gap-2 mb-5 flex-wrap">
+      <button class="tab-btn active" onclick="switchTab('lead')" id="tab-lead">Lead Qualification</button>
+      <button class="tab-btn" onclick="switchTab('email')" id="tab-email">Email Intelligence</button>
+      <button class="tab-btn" onclick="switchTab('deal')" id="tab-deal">Deal Analysis</button>
+      <button class="tab-btn" onclick="switchTab('churn')" id="tab-churn">Churn Detection</button>
+      <button class="tab-btn" onclick="switchTab('pipeline')" id="tab-pipeline">Live Pipeline</button>
+    </div>
+
+    <!-- TAB: Lead Qualification -->
+    <div class="tab-panel active" id="panel-lead">
+      <div class="glass p-6 fade-up">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:rgba(92,124,250,0.15);">
+            <svg class="w-4 h-4 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+          <h3 class="font-semibold text-white">Lead Qualification Agent, Real Example Output</h3>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <!-- Input -->
+          <div>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide mb-2">Agent Input, Inbound Lead</p>
+            <div class="rounded-lg p-4 text-xs font-mono" style="background:rgba(0,0,0,0.3);">
+<pre class="text-slate-300">{
+  "email": "k.schmidt@bmw.de",
+  "first_name": "Klaus",
+  "last_name": "Schmidt",
+  "company": "BMW Group",
+  "job_title": "Head of Digital Procurement",
+  "company_size": "10000+",
+  "source": "website_form"
+}</pre>
+            </div>
+          </div>
+
+          <!-- Output -->
+          <div>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide mb-2">Agent Output, Scored &amp; Routed</p>
+            <div class="rounded-lg p-4 space-y-3" style="background:rgba(16,185,129,0.05); border:1px solid rgba(16,185,129,0.15);">
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400">Lead Score</span>
+                <div class="flex items-center gap-2">
+                  <div class="w-24 h-2 rounded-full" style="background:rgba(255,255,255,0.08);">
+                    <div class="h-2 rounded-full" style="width:87%; background:#4c6ef5;"></div>
+                  </div>
+                  <span class="font-bold text-emerald-400 text-sm">87/100</span>
+                </div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400">Routing</span>
+                <span class="badge badge-green">Enterprise Sales Queue</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400">Priority</span>
+                <span class="badge badge-red">HOT, contact within 2h</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-xs text-slate-400">Enriched Company Size</span>
+                <span class="text-xs text-white">116,000 employees</span>
+              </div>
+              <div class="pt-2 border-t border-white/8">
+                <p class="text-xs text-slate-500 mb-1">Agent reasoning:</p>
+                <p class="text-xs text-slate-300 leading-relaxed">"Director-level contact at a Fortune 500 automotive OEM. Budget authority confirmed by title. High ICP match for enterprise tier. Recommend immediate SDR outreach."</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoring criteria -->
+        <div class="mt-5 pt-5 border-t border-white/8">
+          <p class="text-xs text-slate-500 font-medium uppercase tracking-wide mb-3">Scoring Criteria Used</p>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="rounded-lg p-3" style="background:rgba(255,255,255,0.03);">
+              <p class="text-xs text-slate-400">Company Size</p>
+              <p class="text-sm font-bold text-white mt-1">+25 pts</p>
+              <p class="text-xs text-slate-500">Enterprise (10k+)</p>
+            </div>
+            <div class="rounded-lg p-3" style="background:rgba(255,255,255,0.03);">
+              <p class="text-xs text-slate-400">Job Title</p>
+              <p class="text-sm font-bold text-white mt-1">+30 pts</p>
+              <p class="text-xs text-slate-500">VP/Head level</p>
+            </div>
+            <div class="rounded-lg p-3" style="background:rgba(255,255,255,0.03);">
+              <p class="text-xs text-slate-400">ICP Match</p>
+              <p class="text-sm font-bold text-white mt-1">+20 pts</p>
+              <p class="text-xs text-slate-500">Automotive sector</p>
+            </div>
+            <div class="rounded-lg p-3" style="background:rgba(255,255,255,0.03);">
+              <p class="text-xs text-slate-400">Source Quality</p>
+              <p class="text-sm font-bold text-white mt-1">+12 pts</p>
+              <p class="text-xs text-slate-500">Direct website form</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Email Intelligence -->
+    <div class="tab-panel" id="panel-email">
+      <div class="glass p-6 fade-up">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:rgba(20,184,166,0.12);">
+            <svg class="w-4 h-4 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+          </div>
+          <h3 class="font-semibold text-white">Email Intelligence Agent, Real Example Output</h3>
+        </div>
+
+        <div class="grid md:grid-cols-2 gap-6">
+          <div>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide mb-2">Inbound Email</p>
+            <div class="rounded-lg p-4" style="background:rgba(0,0,0,0.3);">
+              <p class="text-xs text-slate-400 mb-1">From: lena.mueller@siemens.com</p>
+              <p class="text-xs text-slate-400 mb-3">Subject: Pricing question + urgent timeline</p>
+              <p class="text-xs text-slate-300 leading-relaxed">"Hi, we have a board presentation on Friday and need final pricing for the enterprise tier. Our CFO is asking for numbers urgently. Can you fast-track this? We are comparing you with two other vendors."</p>
+            </div>
+          </div>
+          <div>
+            <p class="text-xs text-slate-500 font-medium uppercase tracking-wide mb-2">Agent Analysis</p>
+            <div class="rounded-lg p-4 space-y-3" style="background:rgba(20,184,166,0.04); border:1px solid rgba(20,184,166,0.15);">
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Sentiment</span>
+                <span class="badge badge-amber">Urgent / Positive Intent</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Sentiment Score</span>
+                <span class="text-xs text-white">7/10 (buying signals)</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Category</span>
+                <span class="badge badge-blue">Pricing Inquiry</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-xs text-slate-400">Priority</span>
+                <span class="badge badge-red">CRITICAL, same day</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-5">
+          <p class="text-xs text-slate-500 font-medium uppercase tracking-wide mb-2">AI Draft Reply (generated by agent)</p>
+          <div class="rounded-lg p-4 relative" style="background:rgba(92,124,250,0.05); border:1px solid rgba(92,124,250,0.15);">
+            <div id="email-typing" class="text-xs text-slate-300 leading-relaxed"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Deal Analysis -->
+    <div class="tab-panel" id="panel-deal">
+      <div class="glass p-6 fade-up">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:rgba(16,185,129,0.12);">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+          </div>
+          <h3 class="font-semibold text-white">Sales Pipeline Agent, Deal Health Analysis</h3>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4 mb-5">
+          <div class="rounded-lg p-4" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);">
+            <p class="text-xs text-slate-400 mb-2">Deal: Volkswagen ERP Integration</p>
+            <p class="text-2xl font-extrabold text-white">€340K</p>
+            <p class="text-xs text-slate-400 mt-1">Stage: Negotiation</p>
+            <div class="mt-3">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Health Score</span>
+                <span class="text-emerald-400 font-semibold">78/100</span>
+              </div>
+              <div class="pipe-bar"><div class="pipe-fill" style="width:78%; background:#10b981;"></div></div>
+            </div>
+            <div class="mt-3">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Close Probability</span>
+                <span class="text-white font-semibold">72%</span>
+              </div>
+              <div class="pipe-bar"><div class="pipe-fill" style="width:72%; background:#4c6ef5;"></div></div>
+            </div>
+            <p class="text-xs mt-3"><span class="badge badge-green">On Track</span></p>
+          </div>
+
+          <div class="rounded-lg p-4" style="background:rgba(255,255,255,0.03); border:1px solid rgba(245,158,11,0.3);">
+            <p class="text-xs text-slate-400 mb-2">Deal: Bosch Supply Chain AI</p>
+            <p class="text-2xl font-extrabold text-white">€180K</p>
+            <p class="text-xs text-slate-400 mt-1">Stage: Proposal</p>
+            <div class="mt-3">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Health Score</span>
+                <span class="text-amber-400 font-semibold">42/100</span>
+              </div>
+              <div class="pipe-bar"><div class="pipe-fill" style="width:42%; background:#f59e0b;"></div></div>
+            </div>
+            <div class="mt-3">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Close Probability</span>
+                <span class="text-white font-semibold">35%</span>
+              </div>
+              <div class="pipe-bar"><div class="pipe-fill" style="width:35%; background:#f59e0b;"></div></div>
+            </div>
+            <p class="text-xs mt-3"><span class="badge badge-amber">STALLED, 18 days</span></p>
+          </div>
+
+          <div class="rounded-lg p-4" style="background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);">
+            <p class="text-xs text-slate-400 mb-2">Deal: Deutsche Telekom API License</p>
+            <p class="text-2xl font-extrabold text-white">€95K</p>
+            <p class="text-xs text-slate-400 mt-1">Stage: Qualification</p>
+            <div class="mt-3">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Health Score</span>
+                <span class="text-emerald-400 font-semibold">91/100</span>
+              </div>
+              <div class="pipe-bar"><div class="pipe-fill" style="width:91%; background:#10b981;"></div></div>
+            </div>
+            <div class="mt-3">
+              <div class="flex justify-between text-xs mb-1">
+                <span class="text-slate-400">Close Probability</span>
+                <span class="text-white font-semibold">85%</span>
+              </div>
+              <div class="pipe-bar"><div class="pipe-fill" style="width:85%; background:#4c6ef5;"></div></div>
+            </div>
+            <p class="text-xs mt-3"><span class="badge badge-green">Fast Track</span></p>
+          </div>
+        </div>
+
+        <div class="rounded-lg p-4" style="background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.2);">
+          <p class="text-xs font-semibold text-amber-400 mb-2">Agent Action, Stalled Deal Auto-Response</p>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            "Bosch deal has been in Proposal stage for 18 days with no activity. Automatically scheduling a follow-up discovery call with stakeholder Maria Weber for next Tuesday 10:00 CET. Risk factors: champion has changed roles, legal review pending, competitor Deutsche AI Solutions also in final round. Recommended talking points: ROI calculator, reference customer case Siemens, flexible payment terms."
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Churn Detection -->
+    <div class="tab-panel" id="panel-churn">
+      <div class="glass p-6 fade-up">
+        <div class="flex items-center gap-2 mb-4">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:rgba(239,68,68,0.12);">
+            <svg class="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+          </div>
+          <h3 class="font-semibold text-white">Customer Success Agent, Churn Risk Report</h3>
+        </div>
+
+        <div class="space-y-3 mb-5">
+          <!-- Customer 1 -->
+          <div class="rounded-lg p-4 flex items-center justify-between gap-4" style="background:rgba(239,68,68,0.06); border:1px solid rgba(239,68,68,0.2);">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <p class="text-sm font-semibold text-white">ThyssenKrupp Steel Division</p>
+                <span class="badge badge-red">CRITICAL</span>
+              </div>
+              <p class="text-xs text-slate-400">MRR: €4,200 | Contract renewal: 47 days</p>
+              <p class="text-xs text-red-400 mt-1">Signals: logins dropped 80%, 3 open critical tickets, NPS -2, champion left company</p>
+            </div>
+            <div class="text-center flex-shrink-0">
+              <p class="text-2xl font-extrabold text-red-400">84%</p>
+              <p class="text-xs text-slate-400">churn prob.</p>
+            </div>
+          </div>
+
+          <!-- Customer 2 -->
+          <div class="rounded-lg p-4 flex items-center justify-between gap-4" style="background:rgba(245,158,11,0.05); border:1px solid rgba(245,158,11,0.2);">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <p class="text-sm font-semibold text-white">BASF Innovation Lab</p>
+                <span class="badge badge-amber">HIGH RISK</span>
+              </div>
+              <p class="text-xs text-slate-400">MRR: €2,100 | Contract renewal: 91 days</p>
+              <p class="text-xs text-amber-400 mt-1">Signals: feature usage below avg, 2 payment delays, CSAT 3.2/5</p>
+            </div>
+            <div class="text-center flex-shrink-0">
+              <p class="text-2xl font-extrabold text-amber-400">61%</p>
+              <p class="text-xs text-slate-400">churn prob.</p>
+            </div>
+          </div>
+
+          <!-- Customer 3 -->
+          <div class="rounded-lg p-4 flex items-center justify-between gap-4" style="background:rgba(16,185,129,0.04); border:1px solid rgba(16,185,129,0.15);">
+            <div class="flex-1">
+              <div class="flex items-center gap-2 mb-1">
+                <p class="text-sm font-semibold text-white">Lufthansa Technik GmbH</p>
+                <span class="badge badge-green">HEALTHY</span>
+              </div>
+              <p class="text-xs text-slate-400">MRR: €8,500 | Contract renewal: 210 days</p>
+              <p class="text-xs text-emerald-400 mt-1">Daily active users up 23%, NPS 9, opened 2 expansion conversations</p>
+            </div>
+            <div class="text-center flex-shrink-0">
+              <p class="text-2xl font-extrabold text-emerald-400">7%</p>
+              <p class="text-xs text-slate-400">churn prob.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-lg p-4" style="background:rgba(92,124,250,0.05); border:1px solid rgba(92,124,250,0.15);">
+          <p class="text-xs font-semibold text-indigo-400 mb-2">Automated Actions Triggered</p>
+          <ul class="space-y-1.5 text-xs text-slate-300">
+            <li>- ThyssenKrupp: CSM assigned, executive business review scheduled, 20% discount offer prepared for renewal conversation</li>
+            <li>- BASF: Product onboarding session booked, success plan re-baseline, billing team notified of payment risk</li>
+            <li>- Lufthansa: Expansion discovery call booked, upsell proposal for 2 additional seats prepared</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: Live Pipeline -->
+    <div class="tab-panel" id="panel-pipeline">
+      <div class="glass p-6 fade-up">
+        <div class="flex items-center gap-2 mb-5">
+          <div class="w-7 h-7 rounded-lg flex items-center justify-center" style="background:rgba(167,139,250,0.12);">
+            <svg class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+          <h3 class="font-semibold text-white">Analytics Agent, Pipeline Snapshot (pre-computed)</h3>
+        </div>
+
+        <!-- KPI row -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+          <div class="rounded-lg p-4 text-center" style="background:rgba(92,124,250,0.08); border:1px solid rgba(92,124,250,0.2);">
+            <p class="text-2xl font-extrabold text-white">47</p>
+            <p class="text-xs text-slate-400 mt-1">Total Leads</p>
+            <p class="text-xs text-teal-400 mt-0.5">31 qualified</p>
+          </div>
+          <div class="rounded-lg p-4 text-center" style="background:rgba(20,184,166,0.07); border:1px solid rgba(20,184,166,0.2);">
+            <p class="text-2xl font-extrabold text-white">12</p>
+            <p class="text-xs text-slate-400 mt-1">Active Deals</p>
+            <p class="text-xs text-slate-400 mt-0.5">€1.24M pipeline</p>
+          </div>
+          <div class="rounded-lg p-4 text-center" style="background:rgba(16,185,129,0.07); border:1px solid rgba(16,185,129,0.2);">
+            <p class="text-2xl font-extrabold text-white">18</p>
+            <p class="text-xs text-slate-400 mt-1">Customers</p>
+            <p class="text-xs text-emerald-400 mt-0.5">€38.4K MRR</p>
+          </div>
+          <div class="rounded-lg p-4 text-center" style="background:rgba(251,191,36,0.07); border:1px solid rgba(251,191,36,0.2);">
+            <p class="text-2xl font-extrabold text-amber-400">€461K</p>
+            <p class="text-xs text-slate-400 mt-1">Annual Run Rate</p>
+            <p class="text-xs text-slate-400 mt-0.5">MRR x 12</p>
+          </div>
+        </div>
+
+        <!-- Stage breakdown -->
+        <p class="text-xs text-slate-500 font-medium uppercase tracking-wide mb-3">Pipeline by Stage</p>
+        <div class="space-y-2.5" id="stage-bars">
+          <!-- Rendered by JS below -->
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== TECH STACK ===== -->
+  <section class="glass p-6">
+    <h2 class="text-sm font-semibold text-slate-300 mb-4">Technology Stack</h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
+      <div class="rounded-lg p-3 text-center" style="background:rgba(255,255,255,0.03);">
+        <p class="text-xs font-semibold text-white">FastAPI</p>
+        <p class="text-xs text-slate-500 mt-1">REST backend</p>
+      </div>
+      <div class="rounded-lg p-3 text-center" style="background:rgba(255,255,255,0.03);">
+        <p class="text-xs font-semibold text-white">Groq</p>
+        <p class="text-xs text-slate-500 mt-1">LLM reasoning</p>
+      </div>
+      <div class="rounded-lg p-3 text-center" style="background:rgba(255,255,255,0.03);">
+        <p class="text-xs font-semibold text-white">PostgreSQL</p>
+        <p class="text-xs text-slate-500 mt-1">Primary store</p>
+      </div>
+      <div class="rounded-lg p-3 text-center" style="background:rgba(255,255,255,0.03);">
+        <p class="text-xs font-semibold text-white">Redis</p>
+        <p class="text-xs text-slate-500 mt-1">Event pub/sub</p>
+      </div>
+      <div class="rounded-lg p-3 text-center" style="background:rgba(255,255,255,0.03);">
+        <p class="text-xs font-semibold text-white">SQLAlchemy</p>
+        <p class="text-xs text-slate-500 mt-1">ORM layer</p>
+      </div>
+      <div class="rounded-lg p-3 text-center" style="background:rgba(255,255,255,0.03);">
+        <p class="text-xs font-semibold text-white">Pydantic</p>
+        <p class="text-xs text-slate-500 mt-1">Validation</p>
+      </div>
+      <div class="rounded-lg p-3 text-center" style="background:rgba(255,255,255,0.03);">
+        <p class="text-xs font-semibold text-white">Docker</p>
+        <p class="text-xs text-slate-500 mt-1">Compose setup</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== QUICK START ===== -->
+  <section class="glass p-6">
+    <h2 class="text-sm font-semibold text-slate-300 mb-3">Quick Start</h2>
+    <div class="rounded-lg p-4 font-mono text-xs" style="background:rgba(0,0,0,0.4);">
+      <p class="text-slate-500"># Clone and run</p>
+      <p class="text-teal-400">git clone https://github.com/Hamilas/CRMBoost-AI</p>
+      <p class="text-teal-400 mt-1">cd CRMBoost-AI</p>
+      <p class="text-teal-400 mt-1">cp .env.example .env</p>
+      <p class="text-teal-400 mt-1">docker compose up -d</p>
+      <p class="text-slate-500 mt-2"># Test the API</p>
+      <p class="text-teal-400">curl http://localhost:8050/health</p>
+      <p class="text-slate-500 mt-1"># Open the live operator dashboard</p>
+      <p class="text-teal-400">open http://localhost:8050/dashboard/</p>
+      <p class="text-slate-500 mt-1"># Open Swagger docs</p>
+      <p class="text-teal-400">open http://localhost:8050/docs</p>
+    </div>
+  </section>
+
+</main>
+
+<!-- Footer -->
+<footer class="border-t border-white/8 py-5 mt-4" style="background:rgba(10,16,40,0.8);">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+    <p class="text-xs text-slate-500 text-center">
+      Rayen Lassoued |
+      <a href="https://github.com/Hamilas" target="_blank" class="text-indigo-400 hover:text-white transition">github.com/Hamilas</a> |
+      <a href="https://www.linkedin.com/in/lassoued-rayen/" target="_blank" class="text-indigo-400 hover:text-white transition">https://www.linkedin.com/in/lassoued-rayen/</a>
+    </p>
+    <p class="text-xs text-slate-600">CRMBoost-AI, Multi-Agent AI CRM for European B2B Sales</p>
+  </div>
+</footer>
+
+<script>
+// ---- Tab switching ----
+function switchTab(name) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+  document.getElementById('panel-' + name).classList.add('active');
+
+  if (name === 'email') startEmailTyping();
+}
+
+// ---- Email typing animation ----
+const EMAIL_TEXT = `"Hi Lena, thank you for reaching out, I can see you have an important board presentation coming up on Friday and need final pricing urgently.\n\nI'm fast-tracking your request right now. I'll have our enterprise pricing proposal in your inbox within 90 minutes, including:\n- Volume pricing for your team size\n- ROI model with Siemens case study benchmarks\n- Flexible payment terms option\n\nWould 15 minutes tomorrow at 09:00 CET work for a quick call to walk through the numbers together?\n\nBest,\nSales Team, CRMBoost-AI"`;
+
+let emailTypingDone = false;
+function startEmailTyping() {
+  if (emailTypingDone) return;
+  emailTypingDone = true;
+  const el = document.getElementById('email-typing');
+  el.innerHTML = '';
+  let i = 0;
+  const interval = setInterval(() => {
+    if (i >= EMAIL_TEXT.length) { clearInterval(interval); return; }
+    const char = EMAIL_TEXT[i];
+    if (char === '\n') {
+      el.innerHTML += '<br>';
+    } else {
+      el.innerHTML += char;
+    }
+    i++;
+  }, 18);
+}
+
+// ---- Pipeline stage bars ----
+const STAGES = [
+  { name: 'Prospecting', count: 8, value: 240000, color: '#5c7cfa' },
+  { name: 'Qualification', count: 5, value: 185000, color: '#748ffc' },
+  { name: 'Proposal', count: 3, value: 420000, color: '#2dd4bf' },
+  { name: 'Negotiation', count: 2, value: 395000, color: '#fbbf24' },
+  { name: 'Closed Won', count: 7, value: 610000, color: '#10b981' },
+  { name: 'Closed Lost', count: 4, value: 180000, color: '#ef4444' },
+];
+
+function renderStageBars() {
+  const container = document.getElementById('stage-bars');
+  if (!container) return;
+  const maxCount = Math.max(...STAGES.map(s => s.count));
+  container.innerHTML = STAGES.map(s => `
+    <div>
+      <div class="flex items-center justify-between mb-1">
+        <span class="text-xs font-medium text-slate-300">${s.name}</span>
+        <span class="text-xs text-slate-400">${s.count} deals &middot; €${(s.value/1000).toFixed(0)}K</span>
+      </div>
+      <div class="pipe-bar">
+        <div class="pipe-fill" style="width:${Math.round(s.count/maxCount*100)}%; background:${s.color};"></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderStageBars();
+</script>
+</body>
+</html>

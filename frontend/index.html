@@ -1,0 +1,1472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CRMBoost-AI | AI-Powered CRM Platform</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%231a2657'/%3E%3Cg transform='translate(4,4)' stroke='%232dd4bf' stroke-width='1.8' stroke-linecap='round'%3E%3Cline x1='12' y1='12' x2='20' y2='12'/%3E%3Cline x1='12' y1='12' x2='16' y2='4.93'/%3E%3Cline x1='12' y1='12' x2='8' y2='4.93'/%3E%3Cline x1='12' y1='12' x2='4' y2='12'/%3E%3Cline x1='12' y1='12' x2='8' y2='19.07'/%3E%3Cline x1='12' y1='12' x2='16' y2='19.07'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%232dd4bf' stroke='none'/%3E%3Ccircle cx='20' cy='12' r='1.6' fill='%232dd4bf' stroke='none'/%3E%3Ccircle cx='16' cy='4.93' r='1.6' fill='%232dd4bf' stroke='none'/%3E%3Ccircle cx='8' cy='4.93' r='1.6' fill='%232dd4bf' stroke='none'/%3E%3Ccircle cx='4' cy='12' r='1.6' fill='%232dd4bf' stroke='none'/%3E%3Ccircle cx='8' cy='19.07' r='1.6' fill='%232dd4bf' stroke='none'/%3E%3Ccircle cx='16' cy='19.07' r='1.6' fill='%232dd4bf' stroke='none'/%3E%3C/g%3E%3C/svg%3E" />
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['Inter', 'sans-serif'] },
+        colors: {
+          navy: {
+            50: '#f0f4ff', 100: '#dbe4ff', 200: '#bac8ff', 300: '#91a7ff',
+            400: '#748ffc', 500: '#5c7cfa', 600: '#4c6ef5', 700: '#364fc7',
+            800: '#2c3e8c', 900: '#1a2657', 950: '#0f1a3e'
+          },
+          teal: {
+            400: '#2dd4bf', 500: '#14b8a6', 600: '#0d9488', 700: '#0f766e'
+          },
+          emerald: {
+            400: '#34d399', 500: '#10b981', 600: '#059669'
+          }
+        }
+      }
+    }
+  }
+</script>
+<style>
+  body { font-family: 'Inter', sans-serif; background: #0f1a3e; }
+
+  /* Sidebar */
+  #sidebar { width: 220px; flex-shrink: 0; }
+  @media (max-width: 768px) { #sidebar { display: none; } }
+
+  /* Nav item */
+  .nav-item {
+    display: flex; align-items: center; gap: 10px;
+    padding: 9px 14px; border-radius: 8px; cursor: pointer;
+    font-size: 0.82rem; font-weight: 500; color: #94a3b8;
+    transition: background 0.15s, color 0.15s;
+  }
+  .nav-item:hover, .nav-item.active {
+    background: rgba(92,124,250,0.18); color: #fff;
+  }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* Pulse dot */
+  .pulse-dot { animation: pulseAnim 2s infinite; }
+  @keyframes pulseAnim { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+  /* Cards */
+  .glass-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px;
+    backdrop-filter: blur(10px);
+  }
+  .kpi-card {
+    background: rgba(15,26,62,0.85);
+    border: 1px solid rgba(92,124,250,0.25);
+    border-radius: 14px;
+    padding: 20px;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 30px -8px rgba(92,124,250,0.4); }
+
+  /* Stage bar */
+  .stage-bar { height: 6px; border-radius: 3px; background: rgba(255,255,255,0.08); overflow: hidden; }
+  .stage-fill { height: 100%; border-radius: 3px; transition: width 0.6s ease; }
+
+  /* Agent card */
+  .agent-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 16px;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .agent-card:hover { background: rgba(92,124,250,0.08); border-color: rgba(92,124,250,0.35); }
+
+  /* Table */
+  .data-table th { color: #64748b; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; padding: 10px 14px; }
+  .data-table td { padding: 12px 14px; color: #cbd5e1; font-size: 0.84rem; border-top: 1px solid rgba(255,255,255,0.05); }
+  .data-table tr:hover td { background: rgba(92,124,250,0.06); }
+
+  /* Badge */
+  .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 600; }
+  .badge-active { background: rgba(16,185,129,0.15); color: #34d399; }
+  .badge-idle { background: rgba(148,163,184,0.12); color: #94a3b8; }
+  .badge-hot { background: rgba(239,68,68,0.15); color: #f87171; }
+  .badge-warm { background: rgba(245,158,11,0.15); color: #fbbf24; }
+  .badge-cold { background: rgba(148,163,184,0.12); color: #94a3b8; }
+
+  /* Score bar */
+  .score-ring { position: relative; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(92,124,250,0.3); border-radius: 3px; }
+
+  /* Notification dot */
+  .notif-dot { width: 8px; height: 8px; border-radius: 50%; background: #f87171; position: absolute; top: -2px; right: -2px; }
+
+  /* Section transition */
+  .section-view { display: none; }
+  .section-view.active { display: block; }
+
+  /* Typing animation */
+  .typing-cursor::after { content: '|'; animation: blink 0.8s infinite; margin-left: 1px; }
+  @keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+  /* Chart bars */
+  .bar-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+  .bar-fill { width: 100%; background: #4c6ef5; border-radius: 4px 4px 0 0; transition: height 0.5s ease; }
+  .bar-label { font-size: 0.65rem; color: #64748b; text-align: center; }
+
+  /* Form inputs (Add Lead, Settings) */
+  .form-input {
+    background: rgba(15,26,62,0.8); border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; padding: 8px 12px; font-size: 0.82rem; color: #f1f5f9;
+    outline: none; transition: border-color 0.15s;
+  }
+  .form-input:focus { border-color: rgba(45,212,191,0.6); }
+  .form-input::placeholder { color: #64748b; }
+
+  /* Activity feed rows */
+  .activity-row {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; padding: 10px 12px; border-radius: 8px;
+    background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
+  }
+  .activity-row.is-error { background: rgba(239,68,68,0.08); border-color: rgba(239,68,68,0.25); }
+</style>
+</head>
+
+<body class="text-slate-100 min-h-screen flex flex-col" style="background:#0f1a3e;">
+
+<!-- ===== TOP BAR ===== -->
+<header class="border-b border-white/8 bg-navy-950/80 backdrop-blur sticky top-0 z-40" style="background:rgba(15,26,62,0.92);">
+  <div class="flex items-center justify-between px-4 sm:px-6 h-14">
+    <!-- Logo: hub-and-nodes glyph, 1 orchestrator, 6 agents -->
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0"
+           style="background:#4c6ef5;">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" stroke="white" stroke-width="1.6" stroke-linecap="round">
+          <line x1="12" y1="12" x2="20" y2="12"/>
+          <line x1="12" y1="12" x2="16" y2="4.93"/>
+          <line x1="12" y1="12" x2="8" y2="4.93"/>
+          <line x1="12" y1="12" x2="4" y2="12"/>
+          <line x1="12" y1="12" x2="8" y2="19.07"/>
+          <line x1="12" y1="12" x2="16" y2="19.07"/>
+          <circle cx="12" cy="12" r="2.6" fill="white" stroke="none"/>
+          <circle cx="20" cy="12" r="1.6" fill="white" stroke="none"/>
+          <circle cx="16" cy="4.93" r="1.6" fill="white" stroke="none"/>
+          <circle cx="8" cy="4.93" r="1.6" fill="white" stroke="none"/>
+          <circle cx="4" cy="12" r="1.6" fill="white" stroke="none"/>
+          <circle cx="8" cy="19.07" r="1.6" fill="white" stroke="none"/>
+          <circle cx="16" cy="19.07" r="1.6" fill="white" stroke="none"/>
+        </svg>
+      </div>
+      <div class="hidden sm:block">
+        <p class="text-sm font-bold leading-none text-white">CRMBoost-AI</p>
+        <p class="text-xs text-slate-400 mt-0.5">AI-Powered CRM Platform</p>
+      </div>
+    </div>
+
+    <!-- Center nav (mobile-hidden) -->
+    <div class="hidden md:flex items-center gap-1">
+      <button onclick="showSection('dashboard')" class="nav-pill active" id="pill-dashboard">Dashboard</button>
+      <button onclick="showSection('agents')" class="nav-pill" id="pill-agents">Agents</button>
+      <button onclick="showSection('pipeline')" class="nav-pill" id="pill-pipeline">Pipeline</button>
+      <button onclick="showSection('leads')" class="nav-pill" id="pill-leads">Leads</button>
+      <button onclick="showSection('activity')" class="nav-pill" id="pill-activity">Activity</button>
+      <button onclick="showSection('settings')" class="nav-pill" id="pill-settings">Settings</button>
+    </div>
+
+    <!-- Right controls -->
+    <div class="flex items-center gap-3">
+      <div id="api-indicator" class="hidden sm:flex items-center gap-2 text-xs px-3 py-1.5 rounded-full border" style="border-color:rgba(255,255,255,0.1);background:rgba(255,255,255,0.04);">
+        <span id="api-dot" class="w-2 h-2 rounded-full bg-amber-400 pulse-dot"></span>
+        <span id="api-label" class="text-slate-400">connecting...</span>
+      </div>
+      <a href="https://github.com/Hamilas" target="_blank"
+         class="text-slate-400 hover:text-white transition text-xs hidden sm:block">GitHub</a>
+    </div>
+  </div>
+</header>
+
+<style>
+  .nav-pill {
+    padding: 5px 14px; border-radius: 20px; font-size: 0.78rem; font-weight: 500;
+    color: #64748b; cursor: pointer; transition: all 0.15s;
+    background: transparent; border: none;
+  }
+  .nav-pill:hover { color: #fff; background: rgba(92,124,250,0.15); }
+  .nav-pill.active { color: #fff; background: rgba(92,124,250,0.25); }
+</style>
+
+<main class="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 py-6 space-y-6">
+
+  <!-- ===== DASHBOARD SECTION ===== -->
+  <div id="view-dashboard" class="section-view active">
+
+    <!-- Welcome bar -->
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-xl font-bold text-white">Sales Intelligence Dashboard</h1>
+        <p class="text-sm text-slate-400 mt-0.5">6 AI agents monitoring your pipeline in real-time</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="refreshAll()" class="flex items-center gap-2 text-xs px-4 py-2 rounded-lg font-medium text-teal-400 border border-teal-400/30 hover:bg-teal-400/10 transition">
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Refresh
+        </button>
+        <button onclick="runFullWorkflow(this)" id="run-full-workflow-btn"
+                class="flex items-center gap-2 text-xs px-4 py-2 rounded-lg font-semibold text-navy-950" style="background:#2dd4bf;">
+          ▶ Run Full Workflow
+        </button>
+      </div>
+    </div>
+
+    <!-- Full-workflow result banner -->
+    <div id="full-workflow-result" class="mb-6" style="display:none;"></div>
+
+    <!-- KPI grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+      <div class="kpi-card">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs text-slate-400 font-medium uppercase tracking-wide">Total Leads</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(92,124,250,0.2);">
+            <svg class="w-4 h-4 text-navy-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </div>
+        </div>
+        <p id="kpi-leads" class="text-3xl font-extrabold text-white">--</p>
+        <p id="kpi-leads-qualified" class="text-xs text-teal-400 mt-1 font-medium">-- qualified</p>
+      </div>
+      <div class="kpi-card">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs text-slate-400 font-medium uppercase tracking-wide">Active Deals</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(45,212,191,0.15);">
+            <svg class="w-4 h-4 text-teal-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          </div>
+        </div>
+        <p id="kpi-deals" class="text-3xl font-extrabold text-white">--</p>
+        <p id="kpi-pipeline-value" class="text-xs text-slate-400 mt-1">-- pipeline value</p>
+      </div>
+      <div class="kpi-card">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs text-slate-400 font-medium uppercase tracking-wide">Customers</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(16,185,129,0.15);">
+            <svg class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"/></svg>
+          </div>
+        </div>
+        <p id="kpi-customers" class="text-3xl font-extrabold text-white">--</p>
+        <p id="kpi-mrr" class="text-xs text-emerald-400 mt-1 font-medium">-- MRR</p>
+      </div>
+      <div class="kpi-card">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs text-slate-400 font-medium uppercase tracking-wide">Annual Revenue</span>
+          <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:rgba(251,191,36,0.15);">
+            <svg class="w-4 h-4 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          </div>
+        </div>
+        <p id="kpi-arr" class="text-3xl font-extrabold text-amber-400">--</p>
+        <p class="text-xs text-slate-400 mt-1">ARR (MRR x 12)</p>
+      </div>
+    </div>
+
+    <!-- Pipeline stages + mini chart -->
+    <div class="grid lg:grid-cols-3 gap-4 mb-6">
+      <!-- Pipeline breakdown -->
+      <div class="lg:col-span-2 glass-card p-5">
+        <h2 class="text-sm font-semibold text-slate-300 mb-4">Pipeline by Stage</h2>
+        <div id="pipeline-stages" class="space-y-3">
+          <p class="text-slate-500 text-sm">Loading pipeline...</p>
+        </div>
+      </div>
+
+      <!-- Agent status summary -->
+      <div class="glass-card p-5">
+        <h2 class="text-sm font-semibold text-slate-300 mb-4">Agent Fleet</h2>
+        <div id="agent-summary" class="space-y-2.5">
+          <p class="text-slate-500 text-sm">Loading agents...</p>
+        </div>
+        <div class="mt-4 pt-4 border-t border-white/8">
+          <p class="text-xs text-slate-500">All agents running on FastAPI BackgroundTasks</p>
+          <p class="text-xs text-teal-400 mt-1 font-medium" id="active-agent-count">-- active</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent leads table -->
+    <div class="glass-card p-5">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-slate-300">Recent Leads</h2>
+        <button onclick="loadLeads()" class="text-xs text-navy-400 hover:text-white transition font-medium">Refresh</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full data-table">
+          <thead>
+            <tr>
+              <th class="text-left">Contact</th>
+              <th class="text-left">Company</th>
+              <th class="text-left">Score</th>
+              <th class="text-left">Status</th>
+              <th class="text-left">Source</th>
+            </tr>
+          </thead>
+          <tbody id="leads-table">
+            <tr><td colspan="5" class="text-slate-500 py-6 text-center">No leads yet. POST to /api/leads/</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== AGENTS SECTION ===== -->
+  <div id="view-agents" class="section-view">
+    <div class="mb-6">
+      <h1 class="text-xl font-bold text-white">AI Agent Fleet</h1>
+      <p class="text-sm text-slate-400 mt-0.5">6 specialized agents coordinated by the AgentOrchestrator</p>
+    </div>
+    <div id="agents-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <!-- Architecture note -->
+    <div class="mt-6 glass-card p-5">
+      <h3 class="text-sm font-semibold text-slate-300 mb-3">Architecture</h3>
+      <pre class="text-xs text-slate-400 leading-relaxed overflow-x-auto">
+Webhook / API Request
+        |
+   FastAPI Router (main.py)
+        |
+   AgentOrchestrator (workflows/orchestrator.py)
+   /    |    \    |    \      \
+Lead  Email  Deal  Cust  Mtg  Analytics
+Agent Agent  Agent Agent Agent  Agent
+   \    |    /    |    /      /
+     PostgreSQL + Redis pub/sub
+      </pre>
+    </div>
+  </div>
+
+  <!-- ===== PIPELINE SECTION ===== -->
+  <div id="view-pipeline" class="section-view">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-xl font-bold text-white">Sales Pipeline</h1>
+        <p class="text-sm text-slate-400 mt-0.5">Track deals across all stages with AI-assisted scoring, click a stage to see the real deals in it</p>
+      </div>
+      <button onclick="toggleAddDealForm()" id="add-deal-toggle"
+              class="flex items-center gap-2 text-xs px-4 py-2 rounded-lg font-medium text-white"
+              style="background:#4c6ef5;">
+        + Add Deal
+      </button>
+    </div>
+
+    <!-- Add Deal form -->
+    <div id="add-deal-form" class="glass-card p-5 mb-4" style="display:none;">
+      <p class="text-xs text-slate-400 mb-3">Creates a real deal via <code class="text-teal-400">POST /api/deals/</code>. Once created, click its stage below and use "Analyze" to run the Sales Pipeline Agent on it.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <input id="deal-name" placeholder="Deal name *" class="form-input">
+        <input id="deal-value" placeholder="Value ($) *" type="number" class="form-input">
+        <select id="deal-stage" class="form-input">
+          <option value="prospecting">Prospecting</option>
+          <option value="qualification">Qualification</option>
+          <option value="proposal" selected>Proposal</option>
+          <option value="negotiation">Negotiation</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-3 mt-4">
+        <button onclick="submitDeal()" class="text-xs px-4 py-2 rounded-lg font-semibold text-navy-950" style="background:#2dd4bf;">Create Deal</button>
+        <span id="deal-submit-status" class="text-xs text-slate-400"></span>
+      </div>
+    </div>
+
+    <!-- Bar chart -->
+    <div class="glass-card p-5 mb-4">
+      <h2 class="text-sm font-semibold text-slate-300 mb-4">Deal Value by Stage</h2>
+      <div id="pipeline-chart" class="flex items-end gap-3" style="height:160px;">
+        <p class="text-slate-500 text-sm">Loading...</p>
+      </div>
+    </div>
+
+    <div id="pipeline-full" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+
+    <!-- Drill-down: deals within the clicked stage -->
+    <div id="stage-detail" class="glass-card p-5 mt-4" style="display:none;">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-slate-300" id="stage-detail-title">Deals</h2>
+        <button onclick="document.getElementById('stage-detail').style.display='none'" class="text-xs text-slate-500 hover:text-white transition">Close</button>
+      </div>
+      <div id="stage-detail-list" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- ===== LEADS SECTION ===== -->
+  <div id="view-leads" class="section-view">
+    <div class="flex items-center justify-between mb-6">
+      <div>
+        <h1 class="text-xl font-bold text-white">Lead Management</h1>
+        <p class="text-sm text-slate-400 mt-0.5">AI-qualified leads from all inbound channels</p>
+      </div>
+      <button onclick="toggleAddLeadForm()" id="add-lead-toggle"
+              class="flex items-center gap-2 text-xs px-4 py-2 rounded-lg font-medium text-white"
+              style="background:#4c6ef5;">
+        + Add Lead
+      </button>
+    </div>
+
+    <!-- Add Lead form: runs the real Lead Qualification Agent -->
+    <div id="add-lead-form" class="glass-card p-5 mb-4" style="display:none;">
+      <p class="text-xs text-slate-400 mb-3">
+        Submitting this form calls <code class="text-teal-400">POST /api/agents/qualify-lead</code>,
+        the real Lead Qualification Agent scores it (a few seconds with a live LLM), then the table below refreshes.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="lead-first-name" placeholder="First name" class="form-input">
+        <input id="lead-last-name" placeholder="Last name" class="form-input">
+        <input id="lead-email" placeholder="Email *" class="form-input">
+        <input id="lead-company" placeholder="Company" class="form-input">
+        <input id="lead-job-title" placeholder="Job title" class="form-input">
+        <select id="lead-source" class="form-input">
+          <option value="web_form">Web form</option>
+          <option value="trade_show">Trade show</option>
+          <option value="referral">Referral</option>
+          <option value="cold_outreach">Cold outreach</option>
+        </select>
+      </div>
+      <div class="flex items-center gap-3 mt-4">
+        <button onclick="submitLead()" id="submit-lead-btn"
+                class="text-xs px-4 py-2 rounded-lg font-semibold text-navy-950" style="background:#2dd4bf;">
+          Run Lead Qualification Agent
+        </button>
+        <span id="lead-submit-status" class="text-xs text-slate-400"></span>
+      </div>
+    </div>
+
+    <div class="glass-card p-5">
+      <p class="text-xs text-slate-500 mb-3">Click any row to see exactly what the AI reasoned about that lead.</p>
+      <div class="overflow-x-auto">
+        <table class="w-full data-table">
+          <thead>
+            <tr>
+              <th class="text-left">Contact</th>
+              <th class="text-left">Email</th>
+              <th class="text-left">Phone</th>
+              <th class="text-left">Score</th>
+              <th class="text-left">Status</th>
+            </tr>
+          </thead>
+          <tbody id="leads-full-table">
+            <tr><td colspan="5" class="text-slate-500 py-6 text-center">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Lead detail: the AI's actual reasoning for the clicked lead -->
+    <div id="lead-detail" class="glass-card p-5 mt-4" style="display:none;">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-slate-300" id="lead-detail-title">Lead Detail</h2>
+        <button onclick="document.getElementById('lead-detail').style.display='none'" class="text-xs text-slate-500 hover:text-white transition">Close</button>
+      </div>
+      <div id="lead-detail-body" class="space-y-3 text-xs text-slate-300"></div>
+    </div>
+  </div>
+
+  <!-- ===== ACTIVITY SECTION ===== -->
+  <div id="view-activity" class="section-view">
+    <div class="mb-6">
+      <h1 class="text-xl font-bold text-white">Agent Activity</h1>
+      <p class="text-sm text-slate-400 mt-0.5">What each agent actually did, including failures, with a Retry button</p>
+    </div>
+
+    <div class="glass-card p-5 mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-sm font-semibold text-slate-300 flex items-center gap-2">
+          Recent Agent Log
+          <span class="flex items-center gap-1 text-xs text-emerald-400 font-normal">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot"></span> live, updates every 4s
+          </span>
+        </h2>
+        <button onclick="loadActivity(); loadEvents();" class="text-xs text-navy-400 hover:text-white transition font-medium">Refresh now</button>
+      </div>
+      <div id="activity-feed" class="space-y-2">
+        <p class="text-slate-500 text-sm">Loading...</p>
+      </div>
+    </div>
+
+    <div class="glass-card p-5">
+      <h2 class="text-sm font-semibold text-slate-300 mb-4">Inter-Agent Events</h2>
+      <div id="events-feed" class="space-y-2">
+        <p class="text-slate-500 text-sm">Loading...</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== SETTINGS SECTION ===== -->
+  <div id="view-settings" class="section-view">
+    <div class="mb-6">
+      <h1 class="text-xl font-bold text-white">Settings</h1>
+      <p class="text-sm text-slate-400 mt-0.5">Connect a real mailbox so the Email Intelligence agent has live email to process</p>
+    </div>
+
+    <div class="glass-card p-5 max-w-2xl">
+      <h2 class="text-sm font-semibold text-slate-300 mb-1">Email Integration (IMAP)</h2>
+      <p class="text-xs text-amber-400/90 mb-4">
+        Demo-grade: use a throwaway test inbox with an app password. Never your real personal account:
+        credentials are stored in plain Postgres, not encrypted.
+      </p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <input id="imap-host" placeholder="IMAP host (e.g. imap.gmail.com)" class="form-input">
+        <input id="imap-port" placeholder="Port" value="993" class="form-input">
+        <input id="imap-username" placeholder="Email address" class="form-input">
+        <input id="imap-password" type="password" placeholder="App password" class="form-input">
+        <input id="imap-folder" placeholder="Folder" value="INBOX" class="form-input">
+        <label class="flex items-center gap-2 text-sm text-slate-300">
+          <input id="imap-enabled" type="checkbox" class="w-4 h-4"> Enabled (background poll every 30s)
+        </label>
+      </div>
+      <div class="flex items-center gap-3 mt-4">
+        <button onclick="saveEmailSettings()" class="text-xs px-4 py-2 rounded-lg font-semibold text-white" style="background:#4c6ef5;">Save</button>
+        <button onclick="pollEmailNow()" class="text-xs px-4 py-2 rounded-lg font-medium text-teal-400 border border-teal-400/30 hover:bg-teal-400/10 transition">Poll Now</button>
+        <span id="email-settings-status" class="text-xs text-slate-400"></span>
+      </div>
+      <div class="mt-4 pt-4 border-t border-white/8">
+        <p class="text-xs text-slate-500">Status: <span id="email-integration-status" class="text-slate-300">loading...</span></p>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- Footer -->
+<footer class="border-t border-white/8 py-5 mt-6" style="background:rgba(10,16,40,0.8);">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+    <p class="text-xs text-slate-500">
+      Rayen Lassoued |
+      <a href="https://github.com/Hamilas" target="_blank" class="text-navy-400 hover:text-white transition">github.com/Hamilas</a> |
+      <a href="https://www.linkedin.com/in/lassoued-rayen/" target="_blank" class="text-navy-400 hover:text-white transition">https://www.linkedin.com/in/lassoued-rayen/</a>
+    </p>
+    <p class="text-xs text-slate-600">CRMBoost-AI v1.0.0, FastAPI + PostgreSQL + Redis</p>
+  </div>
+</footer>
+
+<script>
+const API_BASE = window.location.origin;
+
+const AGENT_CONFIG = [
+  { key: "lead_qualification", name: "Lead Qualification", endpoint: "/api/agents/qualify-lead",
+    desc: "Scores incoming leads using configurable criteria. Routes high-value prospects to sales queue automatically.",
+    icon: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+    color: "text-navy-400", bg: "rgba(92,124,250,0.15)" },
+  { key: "email_intelligence", name: "Email Intelligence", endpoint: "/api/agents/analyze-email",
+    desc: "Analyzes inbound emails for intent, sentiment, and urgency. Drafts personalized reply suggestions.",
+    icon: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>`,
+    color: "text-teal-400", bg: "rgba(20,184,166,0.12)" },
+  { key: "sales_pipeline", name: "Sales Pipeline", endpoint: "/api/agents/analyze-deal/{deal_id}",
+    desc: "Monitors deal progression, predicts close probability, and flags stalled opportunities.",
+    icon: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>`,
+    color: "text-emerald-400", bg: "rgba(16,185,129,0.12)" },
+  { key: "customer_success", name: "Customer Success", endpoint: "/api/agents/monitor-customer/{customer_id}",
+    desc: "Tracks health scores, usage patterns, and NPS signals. Alerts on churn risk before it escalates.",
+    icon: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
+    color: "text-amber-400", bg: "rgba(245,158,11,0.12)" },
+  { key: "meeting_scheduler", name: "Meeting Scheduler", endpoint: "/api/agents/schedule-meeting",
+    desc: "Coordinates meeting logistics based on prospect context and rep availability.",
+    icon: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+    color: "text-purple-400", bg: "rgba(167,139,250,0.12)" },
+  { key: "analytics", name: "Analytics", endpoint: "/api/agents/generate-dashboard",
+    desc: "Builds real-time pipeline dashboards, revenue forecasts, and conversion funnel analysis.",
+    icon: `<svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>`,
+    color: "text-rose-400", bg: "rgba(251,113,133,0.12)" }
+];
+
+const STAGE_COLORS = {
+  prospecting: '#5c7cfa',
+  qualification: '#748ffc',
+  proposal: '#2dd4bf',
+  negotiation: '#fbbf24',
+  closed_won: '#10b981',
+  closed_lost: '#ef4444'
+};
+
+function fmtMoney(v) {
+  if (!v) return '$0';
+  if (v >= 1000000) return '$' + (v/1000000).toFixed(1) + 'M';
+  if (v >= 1000) return '$' + (v/1000).toFixed(0) + 'K';
+  return new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(v);
+}
+
+function scoreColor(score) {
+  if (score >= 80) return 'text-emerald-400';
+  if (score >= 60) return 'text-amber-400';
+  if (score >= 40) return 'text-navy-400';
+  return 'text-slate-500';
+}
+
+function statusBadge(status) {
+  if (!status) return '<span class="badge badge-idle">unknown</span>';
+  const s = status.toLowerCase();
+  if (s === 'qualified' || s === 'active') return `<span class="badge badge-active">${status}</span>`;
+  if (s === 'hot') return `<span class="badge badge-hot">hot</span>`;
+  if (s === 'warm' || s === 'contacted') return `<span class="badge badge-warm">${status}</span>`;
+  return `<span class="badge badge-cold">${status}</span>`;
+}
+
+// ---- Navigation ----
+const SECTIONS = ['dashboard', 'agents', 'pipeline', 'leads', 'activity', 'settings'];
+
+let activityPollTimer = null;
+function stopActivityPolling() {
+  if (activityPollTimer) { clearInterval(activityPollTimer); activityPollTimer = null; }
+}
+
+// Real URL routing: the current tab lives in the URL hash (#pipeline, #leads, ...)
+// so it's bookmarkable, shareable, and works with browser back/forward —
+// not just a JS div-toggle that always shows the same bare /dashboard/ URL.
+function sectionFromHash() {
+  const hash = window.location.hash.replace('#', '');
+  return SECTIONS.includes(hash) ? hash : 'dashboard';
+}
+
+function showSection(name, updateHash = true) {
+  if (!SECTIONS.includes(name)) name = 'dashboard';
+  if (updateHash) {
+    if (window.location.hash.replace('#', '') !== name) window.location.hash = name;
+  }
+  SECTIONS.forEach(s => {
+    document.getElementById('view-' + s).classList.toggle('active', s === name);
+    const pill = document.getElementById('pill-' + s);
+    if (pill) pill.classList.toggle('active', s === name);
+  });
+  stopActivityPolling();
+  if (name === 'agents') renderAgentCards();
+  if (name === 'pipeline') loadPipelineFull();
+  if (name === 'leads') loadLeadsFull();
+  if (name === 'activity') {
+    loadActivity(); loadEvents();
+    activityPollTimer = setInterval(() => { loadActivity(); loadEvents(); }, 4000);
+  }
+  if (name === 'settings') loadEmailSettings();
+}
+
+window.addEventListener('hashchange', () => showSection(sectionFromHash(), false));
+
+// ---- API calls ----
+async function checkHealth() {
+  const dot = document.getElementById('api-dot');
+  const label = document.getElementById('api-label');
+  try {
+    const res = await fetch(`${API_BASE}/health`, { signal: AbortSignal.timeout(4000) });
+    if (res.ok) {
+      const data = await res.json();
+      dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+      label.textContent = 'API connected';
+      label.className = 'text-emerald-400';
+      renderAgentSummary(data.agents || {});
+      return data;
+    }
+  } catch (e) {}
+  dot.className = 'w-2 h-2 rounded-full bg-red-400 pulse-dot';
+  label.textContent = 'API offline';
+  label.className = 'text-red-400';
+  renderAgentSummary({});
+  return null;
+}
+
+async function loadDashboard() {
+  try {
+    const res = await fetch(`${API_BASE}/api/analytics/dashboard`);
+    if (!res.ok) return;
+    const d = await res.json();
+    document.getElementById('kpi-leads').textContent = d.leads.total;
+    document.getElementById('kpi-leads-qualified').textContent = `${d.leads.qualified} qualified`;
+    document.getElementById('kpi-deals').textContent = d.deals.total;
+    document.getElementById('kpi-pipeline-value').textContent = `${fmtMoney(d.deals.pipeline_value)} pipeline`;
+    document.getElementById('kpi-customers').textContent = d.customers.total;
+    document.getElementById('kpi-mrr').textContent = `${fmtMoney(d.customers.mrr)} MRR`;
+    document.getElementById('kpi-arr').textContent = fmtMoney(d.customers.arr);
+  } catch(e) {}
+}
+
+async function loadPipelineStages() {
+  const el = document.getElementById('pipeline-stages');
+  try {
+    const res = await fetch(`${API_BASE}/api/analytics/pipeline`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const entries = Object.entries(data);
+    const maxCount = Math.max(...entries.map(([,v]) => v.count), 1);
+    el.innerHTML = entries.map(([stage, info]) => `
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="text-xs font-medium text-slate-300 capitalize">${stage.replace('_',' ')}</span>
+          <span class="text-xs text-slate-400">${info.count} deals &middot; ${fmtMoney(info.value)}</span>
+        </div>
+        <div class="stage-bar">
+          <div class="stage-fill" style="width:${Math.round(info.count/maxCount*100)}%; background:${STAGE_COLORS[stage] || '#5c7cfa'};"></div>
+        </div>
+      </div>
+    `).join('');
+  } catch(e) {
+    el.innerHTML = '<p class="text-slate-500 text-sm">Could not load pipeline data</p>';
+  }
+}
+
+function toggleAddDealForm() {
+  const form = document.getElementById('add-deal-form');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function submitDeal() {
+  const statusEl = document.getElementById('deal-submit-status');
+  const name = document.getElementById('deal-name').value.trim();
+  const value = parseFloat(document.getElementById('deal-value').value);
+  const stage = document.getElementById('deal-stage').value;
+  if (!name || !value) {
+    statusEl.textContent = 'Name and value are required.';
+    statusEl.className = 'text-xs text-red-400';
+    return;
+  }
+  statusEl.textContent = 'Creating...';
+  statusEl.className = 'text-xs text-amber-400';
+  try {
+    const res = await fetch(`${API_BASE}/api/deals/`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name, value, stage })
+    });
+    if (!res.ok) throw new Error();
+    const deal = await res.json();
+    document.getElementById('deal-name').value = '';
+    document.getElementById('deal-value').value = '';
+    await loadPipelineFull();
+
+    // Match Add Lead's behavior: the agent runs automatically on creation,
+    // not as a separate manual step.
+    statusEl.textContent = 'Deal created, running Sales Pipeline Agent on it now (real LLM, a few seconds)...';
+    statusEl.className = 'text-xs text-amber-400';
+    const startedAt = new Date().toISOString();
+    await fetch(`${API_BASE}/api/agents/analyze-deal/${deal.id}`, { method: 'POST' });
+    for (let attempt = 0; attempt < 8; attempt++) {
+      await new Promise(r => setTimeout(r, 2000));
+      try {
+        const r = await fetch(`${API_BASE}/api/analytics/agents/activity?limit=1`);
+        const d = await r.json();
+        const log = d.logs && d.logs[0];
+        if (log && log.timestamp >= startedAt) {
+          const isError = log.activity_type === 'error';
+          statusEl.textContent = formatAgentDetails(log.agent, log.activity_type, log.details);
+          statusEl.className = `text-xs ${isError ? 'text-red-400' : 'text-emerald-400'}`;
+          await loadPipelineFull();
+          break;
+        }
+      } catch (e) {}
+    }
+  } catch (e) {
+    statusEl.textContent = 'Failed to create deal.';
+    statusEl.className = 'text-xs text-red-400';
+  }
+}
+
+async function loadPipelineFull() {
+  const grid = document.getElementById('pipeline-full');
+  const chart = document.getElementById('pipeline-chart');
+  try {
+    const res = await fetch(`${API_BASE}/api/analytics/pipeline`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const entries = Object.entries(data);
+    const maxVal = Math.max(...entries.map(([, v]) => v.value), 1);
+
+    chart.innerHTML = entries.map(([stage, info]) => {
+      const heightPx = Math.max(4, Math.round((info.value / maxVal) * 130));
+      return `
+        <div class="bar-col" style="cursor:pointer;" onclick="showStageDetail('${stage}')" title="Click to see deals in ${stage}">
+          <span class="text-xs text-slate-400">${fmtMoney(info.value)}</span>
+          <div class="bar-fill" style="height:${heightPx}px; background:${STAGE_COLORS[stage] || '#5c7cfa'};"></div>
+          <span class="bar-label capitalize">${stage.replace('_', ' ')}</span>
+        </div>`;
+    }).join('');
+
+    grid.innerHTML = entries.map(([stage, info]) => `
+      <div class="glass-card p-5" style="cursor:pointer;" onclick="showStageDetail('${stage}')">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-semibold uppercase tracking-wide text-slate-400">${stage.replace('_', ' ')}</span>
+          <span class="w-3 h-3 rounded-full" style="background:${STAGE_COLORS[stage] || '#5c7cfa'};"></span>
+        </div>
+        <p class="text-3xl font-extrabold text-white">${info.count}</p>
+        <p class="text-sm font-medium mt-1" style="color:${STAGE_COLORS[stage] || '#5c7cfa'};">${fmtMoney(info.value)}</p>
+        <p class="text-xs text-slate-500 mt-2">Click to see deals →</p>
+      </div>
+    `).join('');
+  } catch (e) {
+    grid.innerHTML = '<p class="text-slate-500 col-span-3">Could not load pipeline data</p>';
+    chart.innerHTML = '<p class="text-slate-500 text-sm">Could not load chart</p>';
+  }
+}
+
+async function showStageDetail(stage) {
+  const panel = document.getElementById('stage-detail');
+  const title = document.getElementById('stage-detail-title');
+  const list = document.getElementById('stage-detail-list');
+  panel.style.display = 'block';
+  title.textContent = `Deals in "${stage.replace('_', ' ')}"`;
+  list.innerHTML = '<p class="text-slate-500 text-sm">Loading...</p>';
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  try {
+    const res = await fetch(`${API_BASE}/api/deals/?stage=${stage}&limit=50`);
+    if (!res.ok) throw new Error();
+    const deals = await res.json();
+    if (!deals.length) {
+      list.innerHTML = '<p class="text-slate-500 text-sm">No deals in this stage yet. Click "+ Add Deal" above the chart.</p>';
+      return;
+    }
+    list.innerHTML = deals.map(d => `
+      <div class="activity-row">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold text-white">${d.name}</span>
+            <span class="text-xs text-teal-400">${fmtMoney(d.value)}</span>
+            ${d.is_stalled ? '<span class="badge badge-hot">stalled</span>' : ''}
+          </div>
+          <p class="text-xs text-slate-400 mt-1">Health score: <span class="${scoreColor(d.health_score)} font-semibold">${d.health_score}/100</span></p>
+        </div>
+        <button onclick="runDealAnalysis('${d.id}', this)" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-lg font-medium text-teal-300 border border-teal-400/30 hover:bg-teal-400/10 transition">Analyze</button>
+      </div>`).join('');
+  } catch (e) {
+    list.innerHTML = '<p class="text-red-400 text-sm">Failed to load deals.</p>';
+  }
+}
+
+async function runDealAnalysis(dealId, btn) {
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Analyzing (real LLM, ~5s)...';
+  try {
+    await fetch(`${API_BASE}/api/agents/analyze-deal/${dealId}`, { method: 'POST' });
+    setTimeout(async () => {
+      await loadPipelineFull();
+      const stage = document.getElementById('deal-stage').value;
+      btn.textContent = 'Done';
+      setTimeout(() => { btn.disabled = false; btn.textContent = original; }, 1500);
+    }, 6000);
+  } catch (e) {
+    btn.textContent = 'Failed';
+    btn.disabled = false;
+  }
+}
+
+async function loadLeads() {
+  const tbody = document.getElementById('leads-table');
+  try {
+    const res = await fetch(`${API_BASE}/api/leads/?limit=8`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-slate-500 py-8 text-center text-sm">No leads yet. POST to /api/leads/ to add a lead.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map(l => `
+      <tr>
+        <td class="font-medium text-white">${l.first_name || ''} ${l.last_name || ''}</td>
+        <td>${l.company || '<span class="text-slate-500">—</span>'}</td>
+        <td><span class="font-bold text-sm ${scoreColor(l.lead_score || 0)}">${l.lead_score || 0}</span></td>
+        <td>${statusBadge(l.lead_status)}</td>
+        <td class="text-slate-500 capitalize">${l.source || '—'}</td>
+      </tr>
+    `).join('');
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-red-400 py-4 text-center text-sm">Failed to load leads</td></tr>';
+  }
+}
+
+let leadsCache = [];
+
+async function loadLeadsFull() {
+  const tbody = document.getElementById('leads-full-table');
+  try {
+    const res = await fetch(`${API_BASE}/api/leads/?limit=50`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    leadsCache = data;
+    if (!data.length) {
+      tbody.innerHTML = '<tr><td colspan="5" class="text-slate-500 py-8 text-center text-sm">No leads yet.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = data.map((l, i) => `
+      <tr style="cursor:pointer;" onclick="showLeadDetail(${i})">
+        <td class="font-medium text-white">${l.first_name || ''} ${l.last_name || ''}</td>
+        <td>${l.email || '—'}</td>
+        <td>${l.phone || '<span class="text-slate-500">—</span>'}</td>
+        <td><span class="font-bold text-sm ${scoreColor(l.lead_score || 0)}">${l.lead_score || 0}/100</span></td>
+        <td>${statusBadge(l.lead_status)}</td>
+      </tr>
+    `).join('');
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="5" class="text-red-400 py-4 text-center text-sm">Failed to load leads</td></tr>';
+  }
+}
+
+function showLeadDetail(index) {
+  const l = leadsCache[index];
+  if (!l) return;
+  const panel = document.getElementById('lead-detail');
+  const title = document.getElementById('lead-detail-title');
+  const body = document.getElementById('lead-detail-body');
+  panel.style.display = 'block';
+  title.textContent = `${l.first_name || ''} ${l.last_name || ''}, ${l.email}`.trim();
+  panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+  const enrichment = l.enrichment_data || {};
+  const routing = enrichment.routing || {};
+  const signals = enrichment.signals || [];
+  const rawEnrichment = enrichment.enrichment || '';
+
+  body.innerHTML = `
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div><p class="text-slate-500">Score</p><p class="font-bold ${scoreColor(l.lead_score)} text-base">${l.lead_score}/100</p></div>
+      <div><p class="text-slate-500">Status</p><p class="text-white">${statusBadge(l.lead_status)}</p></div>
+      <div><p class="text-slate-500">Routed to</p><p class="text-white font-medium">${routing.team || '—'}</p></div>
+      <div><p class="text-slate-500">Priority</p><p class="text-white font-medium capitalize">${routing.priority || '—'}</p></div>
+    </div>
+    ${routing.recommended_action ? `<div><p class="text-slate-500 mb-1">Recommended action</p><p class="text-white">${routing.recommended_action}</p></div>` : ''}
+    ${signals.length ? `<div><p class="text-slate-500 mb-1">Buying signals the AI found</p><ul class="list-disc list-inside text-slate-300 space-y-0.5">${signals.map(s => `<li>${s}</li>`).join('')}</ul></div>` : ''}
+    ${rawEnrichment ? `<div><p class="text-slate-500 mb-1">Full AI enrichment reasoning</p><pre class="whitespace-pre-wrap text-slate-400 bg-navy-950/50 p-3 rounded-lg text-xs leading-relaxed">${rawEnrichment}</pre></div>` : ''}
+    ${!routing.team && !signals.length && !rawEnrichment ? '<p class="text-slate-500">No AI reasoning stored for this lead (it may have been created directly via the API rather than through the Lead Qualification Agent).</p>' : ''}
+  `;
+}
+
+// Agent keys currently being worked by a running full-workflow call, driven
+// by what we actually just told the backend to do, not a fake animation.
+let busyAgentKeys = new Set();
+
+function renderAgentSummary(statuses) {
+  const el = document.getElementById('agent-summary');
+  const activeCount = Object.values(statuses).filter(s => s === 'active').length;
+  document.getElementById('active-agent-count').textContent = `${activeCount || 6} / 6 active`;
+
+  el.innerHTML = AGENT_CONFIG.map(a => {
+    const isBusy = busyAgentKeys.has(a.key);
+    const status = statuses[a.key] || 'active';
+    const isActive = status === 'active';
+    return `
+      <div class="flex items-center justify-between py-1" data-agent-key="${a.key}">
+        <span class="text-xs text-slate-300">${a.name}</span>
+        <span class="flex items-center gap-1.5 text-xs font-medium ${isBusy ? 'text-amber-400' : (isActive ? 'text-emerald-400' : 'text-slate-500')}">
+          <span class="w-1.5 h-1.5 rounded-full ${isBusy ? 'bg-amber-400 pulse-dot' : (isActive ? 'bg-emerald-400 pulse-dot' : 'bg-slate-500')}"></span>
+          ${isBusy ? 'working…' : status}
+        </span>
+      </div>`;
+  }).join('');
+}
+
+function agentInputsHtml(key) {
+  switch (key) {
+    case 'lead_qualification':
+      return `
+        <div class="grid grid-cols-2 gap-2 mt-3">
+          <input id="run-lead-name" placeholder="Name" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+          <input id="run-lead-email" placeholder="Email *" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+          <input id="run-lead-company" placeholder="Company" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+          <input id="run-lead-title" placeholder="Job title" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+        </div>`;
+    case 'email_intelligence':
+      return `
+        <div class="grid grid-cols-1 gap-2 mt-3">
+          <input id="run-email-from" placeholder="From email *" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+          <input id="run-email-subject" placeholder="Subject" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+          <textarea id="run-email-body" placeholder="Body *" rows="2" class="form-input" style="font-size:0.72rem;padding:6px 8px;"></textarea>
+        </div>`;
+    case 'sales_pipeline':
+      return `
+        <div class="mt-3">
+          <select id="run-deal-select" class="form-input w-full" style="font-size:0.72rem;padding:6px 8px;"><option value="">Loading deals...</option></select>
+        </div>`;
+    case 'customer_success':
+      return `
+        <div class="mt-3">
+          <select id="run-customer-select" class="form-input w-full" style="font-size:0.72rem;padding:6px 8px;"><option value="">Loading customers...</option></select>
+        </div>`;
+    case 'meeting_scheduler':
+      return `
+        <div class="grid grid-cols-1 gap-2 mt-3">
+          <input id="run-meeting-attendee" placeholder="Attendee email *" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+          <input id="run-meeting-subject" placeholder="Subject" class="form-input" style="font-size:0.72rem;padding:6px 8px;">
+        </div>`;
+    default:
+      return '';
+  }
+}
+
+function renderAgentCards(statuses = {}) {
+  const grid = document.getElementById('agents-grid');
+  grid.innerHTML = AGENT_CONFIG.map(a => {
+    const isBusy = busyAgentKeys.has(a.key);
+    const status = statuses[a.key] || 'active';
+    const isActive = status === 'active';
+    return `
+      <div class="agent-card" data-agent-key="${a.key}" style="${isBusy ? 'border-color:rgba(251,191,36,0.5);' : ''}">
+        <div class="flex items-start justify-between mb-3">
+          <div class="w-9 h-9 rounded-lg flex items-center justify-center flex-shrink-0" style="background:${a.bg};">
+            <span class="${a.color}">${a.icon}</span>
+          </div>
+          <span class="flex items-center gap-1.5 text-xs font-medium px-2 py-1 rounded-full ${isBusy ? 'badge-warm' : (isActive ? 'badge-active' : 'badge-idle')}">
+            <span class="w-1.5 h-1.5 rounded-full ${isBusy ? 'bg-amber-400 pulse-dot' : (isActive ? 'bg-emerald-400 pulse-dot' : 'bg-slate-400')}"></span>
+            ${isBusy ? 'working…' : status}
+          </span>
+        </div>
+        <h3 class="font-semibold text-white text-sm">${a.name} Agent</h3>
+        <p class="text-xs text-slate-400 mt-1.5 leading-relaxed">${a.desc}</p>
+        <div class="mt-3 pt-3 border-t border-white/8">
+          <span class="text-xs text-slate-500">Trigger:</span>
+          <code class="text-xs text-navy-400 bg-navy-950/50 px-2 py-0.5 rounded">${a.endpoint}</code>
+          ${agentInputsHtml(a.key)}
+          <button onclick="runAgent('${a.key}', this)" class="mt-3 w-full text-xs px-3 py-2 rounded-lg font-semibold text-navy-950" style="background:#2dd4bf;">
+            Run ${a.name}
+          </button>
+          <div id="run-result-${a.key}" class="mt-2 text-xs text-slate-500 leading-relaxed break-words"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  populateAgentPickers();
+}
+
+async function populateAgentPickers() {
+  try {
+    const res = await fetch(`${API_BASE}/api/deals/?limit=50`);
+    const deals = await res.json();
+    const sel = document.getElementById('run-deal-select');
+    if (sel) {
+      sel.innerHTML = deals.length
+        ? deals.map(d => `<option value="${d.id}">${d.name} ($${Math.round(d.value).toLocaleString()})</option>`).join('')
+        : '<option value="">No deals yet, add one via /api/deals/</option>';
+    }
+  } catch (e) {}
+  try {
+    const res = await fetch(`${API_BASE}/api/customers/?limit=50`);
+    const custs = await res.json();
+    const sel = document.getElementById('run-customer-select');
+    if (sel) {
+      sel.innerHTML = custs.length
+        ? custs.map(c => `<option value="${c.id}">${c.plan || 'Customer'}, $${c.mrr}/mo MRR</option>`).join('')
+        : '<option value="">No customers yet</option>';
+    }
+  } catch (e) {}
+}
+
+async function runAgent(key, btn) {
+  const resultEl = document.getElementById(`run-result-${key}`);
+  const originalText = btn.textContent;
+  btn.disabled = true;
+  btn.textContent = 'Running...';
+  resultEl.textContent = '';
+  resultEl.className = 'mt-2 text-xs text-amber-400 leading-relaxed break-words';
+
+  try {
+    let res;
+    if (key === 'lead_qualification') {
+      const email = document.getElementById('run-lead-email').value.trim();
+      if (!email) throw new Error('Email is required.');
+      res = await fetch(`${API_BASE}/api/agents/qualify-lead`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          first_name: document.getElementById('run-lead-name').value.trim() || undefined,
+          email,
+          company: document.getElementById('run-lead-company').value.trim() || undefined,
+          job_title: document.getElementById('run-lead-title').value.trim() || undefined,
+          source: 'agents_tab'
+        })
+      });
+    } else if (key === 'email_intelligence') {
+      const from = document.getElementById('run-email-from').value.trim();
+      const body = document.getElementById('run-email-body').value.trim();
+      if (!from || !body) throw new Error('From email and body are required.');
+      res = await fetch(`${API_BASE}/api/agents/analyze-email`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from, subject: document.getElementById('run-email-subject').value.trim(), body })
+      });
+    } else if (key === 'sales_pipeline') {
+      const dealId = document.getElementById('run-deal-select').value;
+      if (!dealId) throw new Error('Pick a deal first.');
+      res = await fetch(`${API_BASE}/api/agents/analyze-deal/${dealId}`, { method: 'POST' });
+    } else if (key === 'customer_success') {
+      const custId = document.getElementById('run-customer-select').value;
+      if (!custId) throw new Error('Pick a customer first.');
+      res = await fetch(`${API_BASE}/api/agents/monitor-customer/${custId}`, { method: 'POST' });
+    } else if (key === 'meeting_scheduler') {
+      const attendee = document.getElementById('run-meeting-attendee').value.trim();
+      if (!attendee) throw new Error('Attendee email is required.');
+      res = await fetch(`${API_BASE}/api/agents/schedule-meeting`, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          attendees: [attendee],
+          subject: document.getElementById('run-meeting-subject').value.trim() || 'Meeting',
+          meeting_type: 'discovery'
+        })
+      });
+    } else if (key === 'analytics') {
+      res = await fetch(`${API_BASE}/api/agents/generate-dashboard?category=all`, { method: 'POST' });
+    }
+
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+
+    if (key === 'analytics') {
+      resultEl.textContent = `Live: ${data.metrics.leads_total} leads, ${data.metrics.deals_total} deals, ${data.metrics.customers_total} customers, $${Math.round(data.metrics.monthly_recurring_revenue)} MRR.`;
+      resultEl.className = 'mt-2 text-xs text-emerald-400 leading-relaxed break-words';
+      loadDashboard();
+    } else {
+      const startedAt = new Date().toISOString();
+      resultEl.textContent = 'Started (background task), this agent may chain several real LLM calls, polling for the result...';
+      // Poll a few times, some workflows (e.g. lead qualification chains
+      // 3 sequential LLM calls plus follow-on agents) can take longer than
+      // a single fixed delay would cover.
+      for (let attempt = 0; attempt < 6; attempt++) {
+        await new Promise(r => setTimeout(r, 2500));
+        try {
+          const r = await fetch(`${API_BASE}/api/analytics/agents/activity?limit=1`);
+          const d = await r.json();
+          const log = d.logs && d.logs[0];
+          if (log && log.timestamp >= startedAt) {
+            const isError = log.activity_type === 'error';
+            resultEl.textContent = formatAgentDetails(log.agent, log.activity_type, log.details);
+            resultEl.className = `mt-2 text-xs ${isError ? 'text-red-400' : 'text-emerald-400'} leading-relaxed break-words`;
+            break;
+          }
+        } catch (e) {}
+      }
+    }
+  } catch (e) {
+    resultEl.textContent = e.message || 'Request failed.';
+    resultEl.className = 'mt-2 text-xs text-red-400 leading-relaxed break-words';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = originalText;
+  }
+}
+
+async function refreshAll() {
+  await Promise.all([
+    checkHealth(),
+    loadDashboard(),
+    loadPipelineStages(),
+    loadLeads()
+  ]);
+}
+
+// ---- Add Lead (runs the real Lead Qualification Agent) ----
+function toggleAddLeadForm() {
+  const form = document.getElementById('add-lead-form');
+  form.style.display = form.style.display === 'none' ? 'block' : 'none';
+}
+
+async function submitLead() {
+  const email = document.getElementById('lead-email').value.trim();
+  const statusEl = document.getElementById('lead-submit-status');
+  const btn = document.getElementById('submit-lead-btn');
+  if (!email) { statusEl.textContent = 'Email is required.'; statusEl.className = 'text-xs text-red-400'; return; }
+
+  const body = {
+    first_name: document.getElementById('lead-first-name').value.trim() || undefined,
+    last_name: document.getElementById('lead-last-name').value.trim() || undefined,
+    email,
+    company: document.getElementById('lead-company').value.trim() || undefined,
+    job_title: document.getElementById('lead-job-title').value.trim() || undefined,
+    source: document.getElementById('lead-source').value
+  };
+
+  btn.disabled = true;
+  statusEl.textContent = 'Agent is qualifying this lead (real LLM call, a few seconds)...';
+  statusEl.className = 'text-xs text-amber-400';
+
+  try {
+    const res = await fetch(`${API_BASE}/api/agents/qualify-lead`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error();
+
+    // Background task, poll the leads list a few times until the new lead shows up.
+    for (let i = 0; i < 8; i++) {
+      await new Promise(r => setTimeout(r, 2000));
+      await loadLeadsFull();
+      const found = [...document.querySelectorAll('#leads-full-table td')].some(td => td.textContent === email);
+      if (found) {
+        statusEl.textContent = 'Done, see the row below.';
+        statusEl.className = 'text-xs text-emerald-400';
+        break;
+      }
+    }
+  } catch (e) {
+    statusEl.textContent = 'Request failed, check the API is reachable.';
+    statusEl.className = 'text-xs text-red-400';
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+// ---- Activity feed (agent_logs) + Events feed (agent_events) ----
+function timeAgo(iso) {
+  if (!iso) return '';
+  const s = Math.max(0, Math.floor((Date.now() - new Date(iso + 'Z')) / 1000));
+  if (s < 60) return `${s}s ago`;
+  if (s < 3600) return `${Math.floor(s/60)}m ago`;
+  return `${Math.floor(s/3600)}h ago`;
+}
+
+// Turns a raw agent_logs "details" JSON blob into one plain sentence, a
+// non-developer shouldn't have to read {"deal_id":"...","is_stalled":true}.
+function formatAgentDetails(agentName, activityType, details) {
+  const short = (id) => (id ? String(id).slice(0, 8) : '—');
+  try {
+    if (activityType === 'error') return details.error || 'Unknown error';
+
+    switch (`${agentName}:${activityType}`) {
+      case 'LeadQualificationAgent:lead_qualified': {
+        const r = details.routing || {};
+        return `Scored ${details.email} at ${details.score}/100, routed to ${r.team || 'unassigned'} (${r.priority || 'normal'} priority)${r.recommended_action ? `. Next: ${r.recommended_action}` : ''}`;
+      }
+      case 'EmailIntelligenceAgent:email_analyzed': {
+        const s = details.sentiment || {};
+        return `Email from ${details.from}: ${s.label || 'unknown'} sentiment, ${details.priority || 'normal'} priority`;
+      }
+      case 'SalesPipelineAgent:deal_analyzed':
+        return `Deal ${short(details.deal_id)}: health score ${details.health_score}/100${details.is_stalled ? ', STALLED, follow-up scheduled' : ''}`;
+      case 'CustomerSuccessAgent:customer_monitored': {
+        const c = details.churn_risk || {};
+        return `Customer ${short(details.customer_id)}: health ${details.health_score}/100, churn risk ${c.level || 'unknown'}`;
+      }
+      case 'MeetingSchedulerAgent:meeting_scheduled':
+        return `Scheduled "${details.title}" for ${details.scheduled_at ? new Date(details.scheduled_at).toLocaleString() : 'TBD'}`;
+      case 'AgentOrchestrator:daily_workflow_completed':
+        return `Analyzed ${details.deals_analyzed} deals (${details.deals_stalled} stalled), monitored ${details.customers_monitored} customers (${details.customers_at_risk} at risk)`;
+      default:
+        return JSON.stringify(details).slice(0, 160);
+    }
+  } catch (e) {
+    return JSON.stringify(details).slice(0, 160);
+  }
+}
+
+async function loadActivity() {
+  const el = document.getElementById('activity-feed');
+  try {
+    const res = await fetch(`${API_BASE}/api/analytics/agents/activity?limit=30`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (!data.logs.length) { el.innerHTML = '<p class="text-slate-500 text-sm">No agent activity yet.</p>'; return; }
+    el.innerHTML = data.logs.map(log => {
+      const isError = log.activity_type === 'error';
+      const summary = formatAgentDetails(log.agent, log.activity_type, log.details);
+      return `
+        <div class="activity-row ${isError ? 'is-error' : ''}">
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-semibold ${isError ? 'text-red-400' : 'text-white'}">${log.agent}</span>
+              <span class="text-xs ${isError ? 'text-red-400' : 'text-teal-400'}">${log.activity_type.replace(/_/g, ' ')}</span>
+              <span class="text-xs text-slate-500">${timeAgo(log.timestamp)}</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-1" title="${summary}">${summary}</p>
+          </div>
+          ${isError && log.details.retry ? `<button onclick="retryActivity('${log.id}', this)" class="flex-shrink-0 text-xs px-3 py-1.5 rounded-lg font-medium text-red-300 border border-red-400/30 hover:bg-red-400/10 transition">Retry</button>` : ''}
+        </div>`;
+    }).join('');
+  } catch (e) {
+    el.innerHTML = '<p class="text-red-400 text-sm">Failed to load activity.</p>';
+  }
+}
+
+async function runFullWorkflow(btn) {
+  const banner = document.getElementById('full-workflow-result');
+  btn.disabled = true;
+  const original = btn.textContent;
+  btn.textContent = 'Running...';
+  banner.style.display = 'block';
+
+  // Mark the agents this workflow actually calls as "working", a real
+  // signal, not a decorative spinner, and reflect it wherever agent
+  // status is shown right now.
+  busyAgentKeys = new Set(['sales_pipeline', 'customer_success', 'meeting_scheduler']);
+  renderAgentSummary({});
+  if (document.getElementById('agents-grid').innerHTML) renderAgentCards();
+
+  banner.innerHTML = `
+    <div class="glass-card p-4">
+      <p class="text-xs text-amber-400 mb-3">Analyzing every active deal and monitoring every customer, watch it happen below as each one completes...</p>
+      <div id="full-workflow-live" class="space-y-1.5"></div>
+    </div>`;
+  const liveEl = document.getElementById('full-workflow-live');
+  const seenLogIds = new Set();
+  const startedAt = new Date().toISOString();
+
+  // Poll the real audit trail while the request is still in flight, every
+  // deal/customer is committed to the DB the moment its agent finishes, so
+  // this shows genuine incremental progress, not a fake progress bar.
+  const livePoll = setInterval(async () => {
+    try {
+      const r = await fetch(`${API_BASE}/api/analytics/agents/activity?limit=10`);
+      const d = await r.json();
+      const newOnes = (d.logs || []).filter(l => l.timestamp >= startedAt && !seenLogIds.has(l.id)).reverse();
+      newOnes.forEach(log => {
+        seenLogIds.add(log.id);
+        const isError = log.activity_type === 'error';
+        const row = document.createElement('div');
+        row.className = `text-xs ${isError ? 'text-red-400' : 'text-emerald-400'}`;
+        row.textContent = `✓ ${log.agent}: ${formatAgentDetails(log.agent, log.activity_type, log.details)}`;
+        liveEl.appendChild(row);
+      });
+      // Real numbers can change mid-run (health scores, stage flags),
+      // reflect that instead of freezing the dashboard until the end.
+      loadDashboard();
+      loadPipelineStages();
+    } catch (e) {}
+  }, 1500);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/workflows/run-full`, { method: 'POST' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const s = await res.json();
+    clearInterval(livePoll);
+    busyAgentKeys = new Set();
+    renderAgentSummary({});
+    if (document.getElementById('agents-grid').innerHTML) renderAgentCards();
+
+    banner.innerHTML = `
+      <div class="glass-card p-4 border" style="border-color:rgba(45,212,191,0.35);">
+        <p class="text-sm text-white font-semibold mb-1 flex items-center gap-1.5">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#2dd4bf" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          Full workflow complete
+        </p>
+        <p class="text-xs text-slate-300">
+          Analyzed <strong>${s.deals_analyzed}</strong> active deals, <strong class="${s.deals_stalled ? 'text-amber-400' : 'text-emerald-400'}">${s.deals_stalled} stalled</strong> (follow-up meetings auto-scheduled).
+          Monitored <strong>${s.customers_monitored}</strong> customers, <strong class="${s.customers_at_risk ? 'text-red-400' : 'text-emerald-400'}">${s.customers_at_risk} at churn risk</strong>.
+          ${(s.deal_errors || s.customer_errors) ? `<span class="text-red-400">${s.deal_errors + s.customer_errors} action(s) failed, see the Activity tab.</span>` : ''}
+        </p>
+      </div>`;
+    await refreshAll();
+    if (document.getElementById('pipeline-full').innerHTML) loadPipelineFull();
+    if (document.getElementById('leads-full-table').innerHTML) loadLeadsFull();
+  } catch (e) {
+    clearInterval(livePoll);
+    busyAgentKeys = new Set();
+    renderAgentSummary({});
+    if (document.getElementById('agents-grid').innerHTML) renderAgentCards();
+    banner.innerHTML = `<div class="glass-card p-4 text-xs text-red-400">Workflow failed to run: ${e.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.textContent = original;
+  }
+}
+
+async function retryActivity(logId, btn) {
+  btn.disabled = true;
+  btn.textContent = 'Retrying...';
+  try {
+    const res = await fetch(`${API_BASE}/api/analytics/agents/activity/${logId}/retry`, { method: 'POST' });
+    if (!res.ok) throw new Error();
+    await loadActivity();
+    await loadEvents();
+  } catch (e) {
+    btn.textContent = 'Retry failed';
+  }
+}
+
+async function loadEvents() {
+  const el = document.getElementById('events-feed');
+  try {
+    const res = await fetch(`${API_BASE}/api/analytics/agents/events?limit=30`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    if (!data.events.length) { el.innerHTML = '<p class="text-slate-500 text-sm">No inter-agent events yet.</p>'; return; }
+    el.innerHTML = data.events.map(e => `
+      <div class="activity-row">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs font-semibold text-white">${e.type.replace(/_/g, ' ')}</span>
+            <span class="text-xs text-slate-400">${e.from || '—'} → ${e.to || 'broadcast'}</span>
+            <span class="text-xs text-slate-500">${timeAgo(e.timestamp)}</span>
+          </div>
+        </div>
+        <span class="badge ${e.processed ? 'badge-active' : 'badge-warm'}">${e.processed ? 'processed' : 'queued'}</span>
+      </div>`).join('');
+  } catch (e) {
+    el.innerHTML = '<p class="text-red-400 text-sm">Failed to load events.</p>';
+  }
+}
+
+// ---- Settings: Email Integration (IMAP) ----
+async function loadEmailSettings() {
+  const statusEl = document.getElementById('email-integration-status');
+  try {
+    const res = await fetch(`${API_BASE}/api/settings/email-integration`);
+    if (!res.ok) throw new Error();
+    const data = await res.json();
+    const c = data.config;
+    document.getElementById('imap-host').value = c.imap_host || '';
+    document.getElementById('imap-port').value = c.imap_port || 993;
+    document.getElementById('imap-username').value = c.username || '';
+    document.getElementById('imap-folder').value = c.folder || 'INBOX';
+    document.getElementById('imap-enabled').checked = !!c.enabled;
+    statusEl.textContent = data.status;
+    statusEl.className = data.status === 'enabled' ? 'text-emerald-400' : 'text-slate-300';
+  } catch (e) {
+    statusEl.textContent = 'failed to load';
+  }
+}
+
+async function saveEmailSettings() {
+  const statusEl = document.getElementById('email-settings-status');
+  const body = {
+    enabled: document.getElementById('imap-enabled').checked,
+    imap_host: document.getElementById('imap-host').value.trim(),
+    imap_port: parseInt(document.getElementById('imap-port').value) || 993,
+    username: document.getElementById('imap-username').value.trim(),
+    password: document.getElementById('imap-password').value,
+    folder: document.getElementById('imap-folder').value.trim() || 'INBOX'
+  };
+  statusEl.textContent = 'Saving...';
+  try {
+    const res = await fetch(`${API_BASE}/api/settings/email-integration`, {
+      method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    if (!res.ok) throw new Error();
+    statusEl.textContent = 'Saved.';
+    statusEl.className = 'text-xs text-emerald-400';
+    await loadEmailSettings();
+  } catch (e) {
+    statusEl.textContent = 'Failed to save.';
+    statusEl.className = 'text-xs text-red-400';
+  }
+}
+
+async function pollEmailNow() {
+  const statusEl = document.getElementById('email-settings-status');
+  statusEl.textContent = 'Polling mailbox...';
+  statusEl.className = 'text-xs text-amber-400';
+  try {
+    const res = await fetch(`${API_BASE}/api/settings/email-integration/poll-now`, { method: 'POST' });
+    const data = await res.json();
+    if (data.status === 'ok') {
+      statusEl.textContent = `Processed ${data.processed} email(s).`;
+      statusEl.className = 'text-xs text-emerald-400';
+    } else if (data.status === 'skipped') {
+      statusEl.textContent = data.reason;
+      statusEl.className = 'text-xs text-slate-400';
+    } else {
+      statusEl.textContent = `Error: ${data.detail || 'poll failed'}`;
+      statusEl.className = 'text-xs text-red-400';
+    }
+  } catch (e) {
+    statusEl.textContent = 'Request failed.';
+    statusEl.className = 'text-xs text-red-400';
+  }
+}
+
+// Init, honor whatever tab is in the URL on load/refresh (deep-linkable)
+showSection(sectionFromHash(), false);
+refreshAll();
+</script>
+</body>
+</html>
